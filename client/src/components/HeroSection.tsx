@@ -13,7 +13,6 @@ interface HeroSectionProps {
 
 interface HealthStatus {
   status: string;
-  database: string;
 }
 
 export function HeroSection({ isDark, ready }: HeroSectionProps) {
@@ -26,7 +25,7 @@ export function HeroSection({ isDark, ready }: HeroSectionProps) {
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
         if (active && data) {
-          setApiHealth({ status: data.status, database: data.database });
+          setApiHealth({ status: data.status });
         }
       })
       .catch(() => {
@@ -70,10 +69,10 @@ export function HeroSection({ isDark, ready }: HeroSectionProps) {
           {apiHealth && (
             <span
               className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--surface)]/80 px-3 py-1.5 font-mono text-[11px] text-[var(--ink-muted)] backdrop-blur-md"
-              title={`Express API: ${apiHealth.status} · MongoDB: ${apiHealth.database}`}
+              title={`Express API: ${apiHealth.status}`}
             >
               <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)]" />
-              MERN API Online
+              API Online
             </span>
           )}
           <button

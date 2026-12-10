@@ -111,7 +111,7 @@ export function ContactSection() {
             <p className="text-sm leading-relaxed text-[var(--ink-muted)]">
               Open to full-stack internships, software engineering roles, and
               interesting collaborative builds. Messages go straight through the
-              Express + MongoDB backend.
+              Express backend.
             </p>
 
             <div className="space-y-3">

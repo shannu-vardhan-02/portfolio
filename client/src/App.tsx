@@ -150,7 +150,7 @@ export function App() {
               © {new Date().getFullYear()} {PROFILE.fullName}
             </span>
             <span className="font-mono">
-              Click anywhere on the pond to create ripples · Built with MERN Stack
+              Click anywhere on the pond to create ripples
             </span>
           </div>
         </footer>

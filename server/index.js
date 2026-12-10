@@ -1,8 +1,6 @@
 import express from "express";
 import cors from "cors";
 import dotenv from "dotenv";
-import mongoose from "mongoose";
-import { ContactMessage } from "./models/ContactMessage.js";
 
 dotenv.config();
 
@@ -12,19 +10,17 @@ const PORT = process.env.PORT || 5000;
 app.use(cors());
 app.use(express.json());
 
-// Fallback in-memory store when MONGO_URI is not configured for local preview
-const memoryMessages = [];
+// In-memory store for local preview (connect an email service like Resend for production delivery)
+const messages = [];
 
 app.get("/api/health", (_req, res) => {
-  const dbState = mongoose.connection.readyState;
   res.json({
     status: "ok",
-    database: dbState === 1 ? "connected" : "disconnected",
     timestamp: new Date().toISOString(),
   });
 });
 
-app.post("/api/contact", async (req, res) => {
+app.post("/api/contact", (req, res) => {
   const { name, email, subject = "", message } = req.body ?? {};
 
   if (!name || typeof name !== "string" || name.trim().length < 2) {
@@ -52,63 +48,24 @@ app.post("/api/contact", async (req, res) => {
     });
   }
 
-  const payload = {
+  const entry = {
+    id: `msg-${Date.now()}`,
     name: name.trim(),
     email: email.trim().toLowerCase(),
     subject: typeof subject === "string" ? subject.trim() : "",
     message: message.trim(),
+    createdAt: new Date().toISOString(),
   };
 
-  try {
-    if (mongoose.connection.readyState === 1) {
-      const saved = await ContactMessage.create(payload);
-      return res.status(201).json({
-        success: true,
-        persisted: "mongodb",
-        id: saved._id,
-        message: "Thanks for reaching out! Your message has been saved.",
-      });
-    }
+  messages.push(entry);
 
-    const entry = {
-      id: `local-${Date.now()}`,
-      ...payload,
-      createdAt: new Date().toISOString(),
-    };
-    memoryMessages.push(entry);
-
-    return res.status(201).json({
-      success: true,
-      persisted: "memory",
-      id: entry.id,
-      message: "Message received! (Running in local preview without MongoDB.)",
-    });
-  } catch (err) {
-    console.error("Failed to store contact message:", err);
-    return res.status(500).json({
-      success: false,
-      error: "Something went wrong saving your message. Please try again.",
-    });
-  }
+  return res.status(201).json({
+    success: true,
+    id: entry.id,
+    message: "Thanks for reaching out! Your message has been received.",
+  });
 });
 
-async function startServer() {
-  const mongoUri = process.env.MONGO_URI;
-
-  if (mongoUri) {
-    try {
-      await mongoose.connect(mongoUri);
-      console.log("Connected to MongoDB");
-    } catch (err) {
-      console.warn("MongoDB connection failed (running without DB):", err.message);
-    }
-  } else {
-    console.log("MONGO_URI not set — running Express API without database connection");
-  }
-
-  app.listen(PORT, () => {
-    console.log(`Server running on http://localhost:${PORT}`);
-  });
-}
-
-startServer();
+app.listen(PORT, () => {
+  console.log(`Server running on http://localhost:${PORT}`);
+});
