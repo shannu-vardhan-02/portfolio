@@ -114,13 +114,15 @@ export function App() {
     <MotionConfig reducedMotion="user">
       <Preloader visible={isLoading} onReady={handlePreloaderReady} />
 
-      <Suspense fallback={null}>
-        <KoiPondBackground
-          isDark={isDark}
-          enabled={pondEnabled}
-          fishActive={fishActive}
-        />
-      </Suspense>
+      {ready && (
+        <Suspense fallback={null}>
+          <KoiPondBackground
+            isDark={isDark}
+            enabled={pondEnabled}
+            fishActive={fishActive}
+          />
+        </Suspense>
+      )}
 
       <div className="relative z-10 min-h-svh text-[var(--ink)]">
         <CursorFollower />

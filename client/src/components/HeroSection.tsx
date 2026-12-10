@@ -56,8 +56,8 @@ export function HeroSection({ isDark, ready }: HeroSectionProps) {
       <div className="relative z-10 mx-auto my-auto flex w-full max-w-5xl flex-col items-center px-6 py-8 text-center sm:px-10">
         <h1 className="sr-only">{PROFILE.fullName}</h1>
 
-        {/* Primary Motion: Signature starts first right when preloader finishes */}
-        <div className="flex min-h-[160px] w-full items-center justify-center sm:min-h-[240px]">
+        {/* Primary Motion: Fixed-height container prevents CLS when signature paths mount */}
+        <div className="flex h-[112px] w-full max-w-3xl items-center justify-center sm:h-[156px]">
           {ready && (
             <Signature
               key={replayKey}
@@ -66,7 +66,7 @@ export function HeroSection({ isDark, ready }: HeroSectionProps) {
               duration={0.95}
               delay={0.05}
               color={isDark ? "#f4efe6" : "#1e1b18"}
-              className="h-auto w-full max-w-3xl select-none"
+              className="max-h-full w-full select-none"
             />
           )}
         </div>
@@ -102,7 +102,7 @@ export function HeroSection({ isDark, ready }: HeroSectionProps) {
               whileHover={{ scale: 1.02 }}
               whileTap={{ scale: 0.98 }}
               transition={{ duration: 0.12, ease: PREMIUM_EASE }}
-              className="inline-flex items-center gap-2 rounded-xl bg-[var(--accent)] px-5 py-2.5 text-sm font-medium text-[#faf7f2] shadow-sm transition-colors hover:bg-[var(--accent-hover)]"
+              className="inline-flex items-center gap-2 rounded-xl bg-[var(--accent)] px-5 py-2.5 text-sm font-medium text-[var(--accent-ink)] shadow-sm transition-colors hover:bg-[var(--accent-hover)]"
             >
               Explore Projects
               <ArrowDown className="h-4 w-4" />

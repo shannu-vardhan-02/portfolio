@@ -83,7 +83,7 @@ function GramaSevaPreview() {
               onClick={() => setRadiusKm(r)}
               className={`cursor-pointer rounded-md px-2 py-0.5 font-mono text-[10px] transition-colors ${
                 radiusKm === r
-                  ? "bg-[var(--accent)] text-[#faf7f2]"
+                  ? "bg-[var(--accent)] text-[var(--accent-ink)]"
                   : "bg-[var(--surface)] text-[var(--ink-muted)] hover:text-[var(--ink)]"
               }`}
             >
@@ -266,7 +266,7 @@ function MuchatluPreview() {
               <span
                 className={`max-w-[85%] rounded-xl px-3 py-1.5 text-xs ${
                   msg.sender === "me"
-                    ? "bg-[var(--accent)] text-[#faf7f2]"
+                    ? "bg-[var(--accent)] text-[var(--accent-ink)]"
                     : "border border-[var(--border)] bg-[var(--surface)] text-[var(--ink)]"
                 }`}
               >
@@ -298,7 +298,7 @@ function MuchatluPreview() {
         <button
           type="submit"
           aria-label="Send test message"
-          className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg bg-[var(--accent)] text-[#faf7f2] transition-colors hover:bg-[var(--accent-hover)]"
+          className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg bg-[var(--accent)] text-[var(--accent-ink)] transition-colors hover:bg-[var(--accent-hover)]"
         >
           <Send className="h-3 w-3" />
         </button>

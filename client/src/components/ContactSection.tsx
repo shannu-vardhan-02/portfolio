@@ -361,7 +361,7 @@ export function ContactSection() {
                 whileHover={submitState === "idle" ? { scale: 1.02 } : undefined}
                 whileTap={submitState === "idle" ? { scale: 0.98 } : undefined}
                 transition={{ duration: 0.12, ease: PREMIUM_EASE }}
-                className={`inline-flex min-w-[152px] cursor-pointer items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-medium text-[#faf7f2] transition-colors disabled:cursor-wait ${
+                className={`inline-flex min-w-[152px] cursor-pointer items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-medium text-[var(--accent-ink)] transition-colors disabled:cursor-wait ${
                   submitState === "error"
                     ? "bg-[var(--danger)]"
                     : "bg-[var(--accent)] hover:bg-[var(--accent-hover)]"

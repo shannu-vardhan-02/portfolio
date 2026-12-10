@@ -127,6 +127,10 @@ export function Signature({
     visible: { pathLength: 1, opacity: 1 },
   };
 
+  if (paths.length === 0) {
+    return null;
+  }
+
   return (
     <motion.svg
       key={paths.length}

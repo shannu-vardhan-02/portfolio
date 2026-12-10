@@ -49,20 +49,19 @@ export function KoiPondBackground({
 
     let width = window.innerWidth;
     let height = window.innerHeight;
-    let displayDpr = Math.min(window.devicePixelRatio || 1, 1.5);
-    const underwaterDpr = 1;
+    let displayDpr = Math.min(window.devicePixelRatio || 1, 1.25);
+    const underwaterScale = 0.5;
 
     const calcSimSize = (w: number, h: number) => {
-      // Resolution ~256-300 (like jquery.ripples) so wave speed feels real-world fast, not slow-mo
-      const targetW = Math.min(320, Math.max(220, Math.round(w * 0.22)));
-      const targetH = Math.max(140, Math.round(targetW * (h / Math.max(1, w))));
+      const targetW = Math.min(220, Math.max(160, Math.round(w * 0.17)));
+      const targetH = Math.max(100, Math.round(targetW * (h / Math.max(1, w))));
       return { simW: targetW, simH: targetH };
     };
 
     let renderer: THREE.WebGLRenderer;
     try {
       renderer = new THREE.WebGLRenderer({
-        antialias: true,
+        antialias: false,
         alpha: true,
         powerPreference: "high-performance",
       });
@@ -77,10 +76,10 @@ export function KoiPondBackground({
     renderer.domElement.style.height = "100%";
     container.appendChild(renderer.domElement);
 
-    // Offscreen 2D canvas feeding the underwater koi & pond texture
+    // Half-resolution offscreen 2D canvas cuts texImage2D pixel upload by 75%
     const underwaterCanvas = document.createElement("canvas");
-    underwaterCanvas.width = Math.max(1, Math.floor(width * underwaterDpr));
-    underwaterCanvas.height = Math.max(1, Math.floor(height * underwaterDpr));
+    underwaterCanvas.width = Math.max(1, Math.floor(width * underwaterScale));
+    underwaterCanvas.height = Math.max(1, Math.floor(height * underwaterScale));
     const underwaterCtx = underwaterCanvas.getContext("2d");
 
     const underwaterTexture = new THREE.CanvasTexture(underwaterCanvas);
@@ -91,7 +90,7 @@ export function KoiPondBackground({
 
     const pondState = createPondState(width, height);
     if (underwaterCtx) {
-      underwaterCtx.setTransform(underwaterDpr, 0, 0, underwaterDpr, 0, 0);
+      underwaterCtx.setTransform(underwaterScale, 0, 0, underwaterScale, 0, 0);
       renderUnderwaterScene(
         underwaterCtx,
         pondState,
@@ -235,13 +234,13 @@ export function KoiPondBackground({
     const handleResize = () => {
       width = window.innerWidth;
       height = window.innerHeight;
-      displayDpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      displayDpr = Math.min(window.devicePixelRatio || 1, 1.25);
 
       renderer.setPixelRatio(displayDpr);
       renderer.setSize(width, height);
 
-      underwaterCanvas.width = Math.max(1, Math.floor(width * underwaterDpr));
-      underwaterCanvas.height = Math.max(1, Math.floor(height * underwaterDpr));
+      underwaterCanvas.width = Math.max(1, Math.floor(width * underwaterScale));
+      underwaterCanvas.height = Math.max(1, Math.floor(height * underwaterScale));
       pondState.width = width;
       pondState.height = height;
 
@@ -251,6 +250,17 @@ export function KoiPondBackground({
       simUniforms.uSimResolution.value.set(nextW, nextH);
       simUniforms.uAspect.value = width / Math.max(1, height);
       simUniforms.uFrame.value = 0;
+
+      if (underwaterCtx) {
+        underwaterCtx.setTransform(underwaterScale, 0, 0, underwaterScale, 0, 0);
+        renderUnderwaterScene(
+          underwaterCtx,
+          pondState,
+          isDarkRef.current,
+          fishActiveRef.current
+        );
+        underwaterTexture.needsUpdate = true;
+      }
     };
 
     window.addEventListener("pointermove", handlePointerMove, { passive: true });
@@ -260,7 +270,7 @@ export function KoiPondBackground({
 
     const renderCurrent = () => {
       if (underwaterCtx) {
-        underwaterCtx.setTransform(underwaterDpr, 0, 0, underwaterDpr, 0, 0);
+        underwaterCtx.setTransform(underwaterScale, 0, 0, underwaterScale, 0, 0);
         renderUnderwaterScene(
           underwaterCtx,
           pondState,
@@ -278,16 +288,25 @@ export function KoiPondBackground({
 
     let ambientTimer = 0;
     let lastTime = performance.now();
+    let lastFrameTime = 0;
     let rafId = 0;
 
     const animate = (now: number) => {
-      const dt = Math.min(0.05, (now - lastTime) / 1000);
-      lastTime = now;
-
       if (document.hidden) {
+        lastTime = now;
         rafId = requestAnimationFrame(animate);
         return;
       }
+
+      // Cap pond simulation to ~30fps to cut main-thread CPU & TBT in half
+      if (now - lastFrameTime < 31) {
+        rafId = requestAnimationFrame(animate);
+        return;
+      }
+      lastFrameTime = now;
+
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
 
       if (enabled && !prefersReduced) {
         ambientTimer += dt;
@@ -305,18 +324,14 @@ export function KoiPondBackground({
           stepPondSimulation(pondState, dt, (kx, ky, strength) => {
             queueImpulse(kx, ky, 0.03, strength * 0.55);
           });
-        }
-      }
 
-      if (underwaterCtx) {
-        underwaterCtx.setTransform(underwaterDpr, 0, 0, underwaterDpr, 0, 0);
-        renderUnderwaterScene(
-          underwaterCtx,
-          pondState,
-          isDarkRef.current,
-          fishActiveRef.current
-        );
-        underwaterTexture.needsUpdate = true;
+          // Only re-draw & upload underwater CanvasTexture once creatures are active
+          if (underwaterCtx) {
+            underwaterCtx.setTransform(underwaterScale, 0, 0, underwaterScale, 0, 0);
+            renderUnderwaterScene(underwaterCtx, pondState, isDarkRef.current, true);
+            underwaterTexture.needsUpdate = true;
+          }
+        }
       }
 
       // Feed up to 6 queued splash/wake impulses into shader uniforms

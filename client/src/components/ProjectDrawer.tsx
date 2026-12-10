@@ -153,7 +153,7 @@ export function ProjectDrawer({ project, onClose }: ProjectDrawerProps) {
                   href={project.githubUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-2 rounded-xl bg-[var(--accent)] px-4 py-2 text-xs font-medium text-[#faf7f2] transition-colors hover:bg-[var(--accent-hover)]"
+                  className="inline-flex items-center gap-2 rounded-xl bg-[var(--accent)] px-4 py-2 text-xs font-medium text-[var(--accent-ink)] transition-colors hover:bg-[var(--accent-hover)]"
                 >
                   View GitHub Profile
                   <ExternalLink className="h-3.5 w-3.5" />
