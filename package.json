@@ -2,14 +2,10 @@
   "name": "shanmukh-portfolio",
   "version": "1.0.0",
   "private": true,
-  "description": "MERN stack portfolio for Shanmukh Vardhan",
+  "description": "Personal portfolio for Pedapatruni Shanmukh Vardhan",
   "scripts": {
-    "dev": "concurrently -n \"CLIENT,SERVER\" -c \"#fb923c,#38bdf8\" \"npm run dev --prefix client\" \"npm run dev --prefix server\"",
-    "dev:client": "npm run dev --prefix client",
-    "dev:server": "npm run dev --prefix server",
-    "build": "npm run build --prefix client"
-  },
-  "devDependencies": {
-    "concurrently": "^9.1.2"
+    "dev": "npm run dev --prefix client",
+    "build": "npm run build --prefix client",
+    "preview": "npm run preview --prefix client"
   }
 }

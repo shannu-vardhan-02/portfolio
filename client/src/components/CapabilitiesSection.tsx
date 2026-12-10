@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { motion } from "framer-motion";
+import { motion } from "motion/react";
 import { Database, LayoutTemplate, ServerCog } from "lucide-react";
 import {
   PREMIUM_EASE,

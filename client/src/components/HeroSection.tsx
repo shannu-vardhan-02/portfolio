@@ -1,8 +1,7 @@
-import { useEffect, useState } from "react";
-import { motion } from "framer-motion";
+import { useState } from "react";
+import { motion } from "motion/react";
 import { ArrowDown, ArrowUpRight, RotateCcw } from "lucide-react";
 import { Signature } from "@/components/ui/signature";
-import { API_BASE } from "@/lib/api";
 import { PROFILE } from "@/data/portfolio";
 import { DURATION, PREMIUM_EASE } from "@/lib/motion";
 
@@ -11,30 +10,8 @@ interface HeroSectionProps {
   ready: boolean;
 }
 
-interface HealthStatus {
-  status: string;
-}
-
 export function HeroSection({ isDark, ready }: HeroSectionProps) {
   const [replayKey, setReplayKey] = useState(0);
-  const [apiHealth, setApiHealth] = useState<HealthStatus | null>(null);
-
-  useEffect(() => {
-    let active = true;
-    fetch(`${API_BASE}/api/health`)
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        if (active && data) {
-          setApiHealth({ status: data.status });
-        }
-      })
-      .catch(() => {
-        // Express backend may not be running in static preview
-      });
-    return () => {
-      active = false;
-    };
-  }, []);
 
   return (
     <section
@@ -55,7 +32,7 @@ export function HeroSection({ isDark, ready }: HeroSectionProps) {
         animate={ready ? { opacity: 1, y: 0 } : { opacity: 0, y: 10 }}
         transition={{
           duration: DURATION.standard,
-          delay: ready ? 3.45 : 0,
+          delay: ready ? 3.2 : 0,
           ease: PREMIUM_EASE,
         }}
         className="relative z-10 mx-auto flex w-full max-w-5xl flex-wrap items-center justify-between gap-3 px-6 pt-4 sm:px-10"
@@ -65,25 +42,14 @@ export function HeroSection({ isDark, ready }: HeroSectionProps) {
           <span>IIIT Bhubaneswar · B.Tech CSE (&apos;23–Present)</span>
         </div>
 
-        <div className="flex items-center gap-2">
-          {apiHealth && (
-            <span
-              className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--surface)]/80 px-3 py-1.5 font-mono text-[11px] text-[var(--ink-muted)] backdrop-blur-md"
-              title={`Express API: ${apiHealth.status}`}
-            >
-              <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)]" />
-              API Online
-            </span>
-          )}
-          <button
-            type="button"
-            onClick={() => setReplayKey((k) => k + 1)}
-            className="group inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--surface)]/80 px-3 py-1.5 font-mono text-[11px] text-[var(--ink-muted)] backdrop-blur-md transition-colors hover:border-[var(--accent)]/50 hover:text-[var(--ink)]"
-          >
-            <RotateCcw className="h-3 w-3 text-[var(--accent)] transition-transform duration-300 group-hover:-rotate-90" />
-            Replay Sign
-          </button>
-        </div>
+        <button
+          type="button"
+          onClick={() => setReplayKey((k) => k + 1)}
+          className="group inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--surface)]/80 px-3 py-1.5 font-mono text-[11px] text-[var(--ink-muted)] backdrop-blur-md transition-colors hover:border-[var(--accent)]/50 hover:text-[var(--ink)]"
+        >
+          <RotateCcw className="h-3 w-3 text-[var(--accent)] transition-transform duration-300 group-hover:-rotate-90" />
+          Replay Sign
+        </button>
       </motion.div>
 
       {/* Primary Hero Centerpiece */}
@@ -97,7 +63,7 @@ export function HeroSection({ isDark, ready }: HeroSectionProps) {
               key={replayKey}
               text={PROFILE.signatureName}
               fontSize={88}
-              duration={1.0}
+              duration={0.95}
               delay={0.05}
               color={isDark ? "#f4efe6" : "#1e1b18"}
               className="h-auto w-full max-w-3xl select-none"
@@ -110,8 +76,8 @@ export function HeroSection({ isDark, ready }: HeroSectionProps) {
           initial={{ opacity: 0, y: 18 }}
           animate={ready ? { opacity: 1, y: 0 } : { opacity: 0, y: 18 }}
           transition={{
-            duration: 0.65,
-            delay: ready ? 3.1 : 0,
+            duration: 0.6,
+            delay: ready ? 2.9 : 0,
             ease: PREMIUM_EASE,
           }}
           className="mt-2 flex max-w-2xl flex-col items-center gap-5 sm:mt-0"
@@ -162,7 +128,7 @@ export function HeroSection({ isDark, ready }: HeroSectionProps) {
         animate={ready ? { opacity: 1 } : { opacity: 0 }}
         transition={{
           duration: DURATION.standard,
-          delay: ready ? 3.55 : 0,
+          delay: ready ? 3.25 : 0,
           ease: PREMIUM_EASE,
         }}
         className="relative z-10 mx-auto flex w-full max-w-5xl items-center justify-between px-6 text-xs text-[var(--ink-subtle)] sm:px-10"

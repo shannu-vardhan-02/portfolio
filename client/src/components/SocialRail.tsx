@@ -1,4 +1,4 @@
-import { motion } from "framer-motion";
+import { motion } from "motion/react";
 import { Mail, Phone } from "lucide-react";
 import { PROFILE } from "@/data/portfolio";
 import { PREMIUM_EASE } from "@/lib/motion";
@@ -74,7 +74,7 @@ export function SocialRail({ ready = true }: { ready?: boolean }) {
       animate={ready ? { opacity: 1, x: 0 } : { opacity: 0, x: -12 }}
       transition={{
         duration: 0.5,
-        delay: ready ? 3.5 : 0,
+        delay: ready ? 3.25 : 0,
         ease: PREMIUM_EASE,
       }}
       aria-label="Direct social links"

@@ -1,5 +1,5 @@
 import { Suspense, lazy, useCallback, useEffect, useState } from "react";
-import { MotionConfig } from "framer-motion";
+import { MotionConfig } from "motion/react";
 import { Preloader } from "@/components/Preloader";
 import { Navbar, type NavSectionId } from "@/components/Navbar";
 import { CursorFollower } from "@/components/CursorFollower";
@@ -60,12 +60,12 @@ export function App() {
     }
   }, [isDark]);
 
-  // Activate koi swimming in from off-screen edges right after the signature completes (~4.0s)
+  // Activate koi swimming in from off-screen edges right after the signature completes (~3.45s)
   useEffect(() => {
     if (isLoading) return;
     const timer = setTimeout(() => {
       setFishActive(true);
-    }, 3950);
+    }, 3450);
     return () => clearTimeout(timer);
   }, [isLoading]);
 

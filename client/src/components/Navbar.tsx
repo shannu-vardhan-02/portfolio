@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { motion, useScroll, useSpring, AnimatePresence } from "framer-motion";
+import { motion, useScroll, useSpring, AnimatePresence } from "motion/react";
 import { Check, Copy, Fish, Moon, Sun } from "lucide-react";
 import { RollingText } from "@/components/RollingText";
 import { PROFILE } from "@/data/portfolio";
@@ -76,7 +76,7 @@ export function Navbar({
             animate={ready ? { opacity: 1, y: 0 } : { opacity: 0, y: -12 }}
             transition={{
               duration: 0.5,
-              delay: ready ? 3.45 : 0,
+              delay: ready ? 3.2 : 0,
               ease: PREMIUM_EASE,
             }}
             aria-label="Primary navigation"
@@ -117,7 +117,7 @@ export function Navbar({
         animate={ready ? { opacity: 1, x: 0 } : { opacity: 0, x: 12 }}
         transition={{
           duration: 0.5,
-          delay: ready ? 3.5 : 0,
+          delay: ready ? 3.25 : 0,
           ease: PREMIUM_EASE,
         }}
         className="fixed bottom-5 right-4 z-40 flex flex-row items-center gap-1 rounded-full border border-[var(--glass-border)] bg-[var(--glass-bg)] p-1.5 shadow-[var(--glass-shadow)] backdrop-blur-xl md:bottom-auto md:right-5 md:top-1/2 md:-translate-y-1/2 md:flex-col"

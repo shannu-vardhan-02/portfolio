@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { animate, motion, useInView, useScroll, useSpring } from "framer-motion";
+import { animate, motion, useInView, useScroll, useSpring } from "motion/react";
 import { Award, Code2, GraduationCap } from "lucide-react";
 import { ACHIEVEMENTS, PROFILE } from "@/data/portfolio";
 import {

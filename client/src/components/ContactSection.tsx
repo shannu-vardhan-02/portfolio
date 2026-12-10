@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence } from "motion/react";
 import {
   Check,
   Copy,
@@ -9,7 +9,6 @@ import {
   Phone,
   Send,
 } from "lucide-react";
-import { API_BASE } from "@/lib/api";
 import { PROFILE } from "@/data/portfolio";
 import {
   PREMIUM_EASE,
@@ -19,6 +18,8 @@ import {
 } from "@/lib/motion";
 
 type SubmitState = "idle" | "loading" | "success" | "error";
+
+const WEB3FORMS_KEY = (import.meta.env.VITE_WEB3FORMS_KEY ?? "").trim();
 
 export function ContactSection() {
   const [name, setName] = useState("");
@@ -43,40 +44,81 @@ export function ContactSection() {
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    setSubmitState("loading");
     setFeedback("");
     setErrorField(null);
 
-    try {
-      const response = await fetch(`${API_BASE}/api/contact`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, email, subject, message }),
-      });
+    if (name.trim().length < 2) {
+      setSubmitState("error");
+      setErrorField("name");
+      setFeedback("Please enter your name (at least 2 characters).");
+      return;
+    }
 
-      const data = await response.json();
+    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailPattern.test(email.trim())) {
+      setSubmitState("error");
+      setErrorField("email");
+      setFeedback("Please enter a valid email address.");
+      return;
+    }
 
-      if (!response.ok || !data.success) {
+    if (message.trim().length < 10) {
+      setSubmitState("error");
+      setErrorField("message");
+      setFeedback("Please write a brief message (at least 10 characters).");
+      return;
+    }
+
+    setSubmitState("loading");
+
+    if (WEB3FORMS_KEY) {
+      try {
+        const response = await fetch("https://api.web3forms.com/submit", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            access_key: WEB3FORMS_KEY,
+            name: name.trim(),
+            email: email.trim(),
+            subject: subject.trim() || `Portfolio inquiry from ${name.trim()}`,
+            message: message.trim(),
+          }),
+        });
+        const data = await response.json();
+        if (!response.ok || !data.success) {
+          throw new Error(data.message || "Delivery failed");
+        }
+        setSubmitState("success");
+        setFeedback("Thanks for reaching out! Your message has been sent.");
+        setName("");
+        setEmail("");
+        setSubject("");
+        setMessage("");
+        setTimeout(() => setSubmitState("idle"), 3600);
+        return;
+      } catch {
         setSubmitState("error");
-        setErrorField(data.field ?? null);
-        setFeedback(data.error ?? "Please check the highlighted fields.");
+        setFeedback("Could not send right now. Please email me directly.");
         return;
       }
-
-      setSubmitState("success");
-      setFeedback(data.message ?? "Message received!");
-      setName("");
-      setEmail("");
-      setSubject("");
-      setMessage("");
-
-      setTimeout(() => {
-        setSubmitState("idle");
-      }, 3600);
-    } catch {
-      setSubmitState("error");
-      setFeedback("Unable to reach the Express server right now.");
     }
+
+    // Zero-backend fallback: open a pre-filled email draft cleanly
+    const mailSubject = encodeURIComponent(
+      subject.trim() || `Portfolio inquiry from ${name.trim()}`
+    );
+    const mailBody = encodeURIComponent(
+      `Hi Shanmukh,\n\n${message.trim()}\n\n— ${name.trim()} (${email.trim()})`
+    );
+    window.location.href = `mailto:${PROFILE.email}?subject=${mailSubject}&body=${mailBody}`;
+
+    setSubmitState("success");
+    setFeedback("Opening your email client with the draft ready.");
+    setName("");
+    setEmail("");
+    setSubject("");
+    setMessage("");
+    setTimeout(() => setSubmitState("idle"), 3600);
   }
 
   return (
@@ -110,8 +152,8 @@ export function ContactSection() {
           >
             <p className="text-sm leading-relaxed text-[var(--ink-muted)]">
               Open to full-stack internships, software engineering roles, and
-              interesting collaborative builds. Messages go straight through the
-              Express backend.
+              interesting collaborative builds. Reach out directly or drop a
+              note using the form.
             </p>
 
             <div className="space-y-3">
@@ -312,11 +354,7 @@ export function ContactSection() {
             </AnimatePresence>
 
             {/* State-Feedback Submit Button */}
-            <div className="mt-5 flex items-center justify-between gap-4">
-              <span className="font-mono text-[11px] text-[var(--ink-subtle)]">
-                POST /api/contact
-              </span>
-
+            <div className="mt-5 flex items-center justify-end">
               <motion.button
                 type="submit"
                 disabled={submitState === "loading"}

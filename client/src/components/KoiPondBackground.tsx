@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { useReducedMotion } from "framer-motion";
+import { useReducedMotion } from "motion/react";
 import * as THREE from "three";
 import {
   QUAD_VERTEX_SHADER,
@@ -49,8 +49,8 @@ export function KoiPondBackground({
 
     let width = window.innerWidth;
     let height = window.innerHeight;
-    let displayDpr = Math.min(window.devicePixelRatio || 1, 2);
-    let underwaterDpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    let displayDpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    const underwaterDpr = 1;
 
     const calcSimSize = (w: number, h: number) => {
       // Resolution ~256-300 (like jquery.ripples) so wave speed feels real-world fast, not slow-mo
@@ -235,8 +235,7 @@ export function KoiPondBackground({
     const handleResize = () => {
       width = window.innerWidth;
       height = window.innerHeight;
-      displayDpr = Math.min(window.devicePixelRatio || 1, 2);
-      underwaterDpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      displayDpr = Math.min(window.devicePixelRatio || 1, 1.5);
 
       renderer.setPixelRatio(displayDpr);
       renderer.setSize(width, height);

@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence } from "motion/react";
 import { ExternalLink, Layers, X } from "lucide-react";
 import type { ProjectItem } from "@/data/portfolio";
 import { DURATION, EXIT_EASE, PREMIUM_EASE } from "@/lib/motion";

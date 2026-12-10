@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
+import { motion, AnimatePresence, useReducedMotion } from "motion/react";
 import { MorphingInfinity } from "@/components/morphing-infinity";
 import { preloadSignatureFont } from "@/components/ui/signature";
 import { PREMIUM_EASE } from "@/lib/motion";
@@ -39,7 +39,7 @@ export function Preloader({ visible, onReady }: PreloaderProps) {
       img.src = src;
     });
 
-    const minBeatMs = prefersReduced ? 150 : 1350;
+    const minBeatMs = prefersReduced ? 100 : 900;
     const minBeat = new Promise<void>((resolve) =>
       setTimeout(resolve, minBeatMs)
     );
@@ -54,7 +54,7 @@ export function Preloader({ visible, onReady }: PreloaderProps) {
       () => undefined
     );
 
-    const safetyTimeout = setTimeout(finish, 2400);
+    const safetyTimeout = setTimeout(finish, 1750);
 
     Promise.all([minBeat, fontsReady, signatureReady, pondReady]).then(() => {
       clearTimeout(safetyTimeout);
