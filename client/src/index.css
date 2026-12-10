@@ -1,0 +1,100 @@
+@import "tailwindcss";
+
+@theme {
+  --font-serif: "Fraunces", Georgia, "Times New Roman", serif;
+  --font-sans: "DM Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+:root {
+  --bg: #faf7f2;
+  --surface: #f3ede2;
+  --surface-elevated: #ffffff;
+  --border: #e5ddd0;
+  --border-strong: #d4c8b6;
+  --ink: #1e1b18;
+  --ink-muted: #5c554e;
+  --ink-subtle: #8c8275;
+  --accent: #2d5a4c;
+  --accent-hover: #23473c;
+  --accent-soft: rgba(45, 90, 76, 0.09);
+  --brass: #b8864b;
+  --brass-soft: rgba(184, 134, 75, 0.12);
+  --danger: #b43c32;
+  --glass-bg: rgba(250, 247, 242, 0.72);
+  --glass-border: rgba(30, 27, 24, 0.11);
+  --glass-pill-active: rgba(30, 27, 24, 0.07);
+  --glass-shadow: 0 10px 30px rgba(30, 27, 24, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.75);
+}
+
+.dark {
+  --bg: #131416;
+  --surface: rgba(28, 30, 34, 0.78);
+  --surface-elevated: rgba(32, 34, 39, 0.82);
+  --border: rgba(255, 255, 255, 0.09);
+  --border-strong: rgba(255, 255, 255, 0.16);
+  --ink: #f4efe6;
+  --ink-muted: #b0a79b;
+  --ink-subtle: #7e766b;
+  --accent: #6fa693;
+  --accent-hover: #83b7a5;
+  --accent-soft: rgba(111, 166, 147, 0.14);
+  --brass: #d4a36a;
+  --brass-soft: rgba(212, 163, 106, 0.14);
+  --danger: #e06b60;
+  --glass-bg: rgba(16, 18, 22, 0.62);
+  --glass-border: rgba(255, 255, 255, 0.14);
+  --glass-pill-active: rgba(255, 255, 255, 0.1);
+  --glass-shadow: 0 12px 36px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+  }
+
+  body {
+    background-color: var(--bg);
+    color: var(--ink);
+    overflow-x: hidden;
+    transition: background-color 0.35s cubic-bezier(0.4, 0, 0.2, 1),
+      color 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  ::selection {
+    background-color: var(--accent-soft);
+    color: var(--accent);
+  }
+}
+
+@keyframes marquee-scroll {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-marquee {
+  animation: marquee-scroll 28s linear infinite;
+}
+
+.animate-gallery-marquee {
+  animation: marquee-scroll 38s linear infinite;
+}
+
+.group\/marquee:hover .animate-marquee,
+.group\/gallery:hover .animate-gallery-marquee {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-marquee,
+  .animate-gallery-marquee {
+    animation: none;
+  }
+}
