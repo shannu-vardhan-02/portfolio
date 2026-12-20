@@ -44,6 +44,31 @@ export interface Minnow {
   phase: number;
 }
 
+export interface WeedBlade {
+  angleOffset: number;
+  length: number;
+  width: number;
+  curve: number;
+  phase: number;
+  color: string;
+}
+
+export interface WeedCluster {
+  xRatio: number;
+  yRatio: number;
+  baseAngle: number;
+  blades: WeedBlade[];
+}
+
+export interface PondPad {
+  xRatio: number;
+  yRatio: number;
+  radius: number;
+  rotation: number;
+  phase: number;
+  hue: "olive" | "sage";
+}
+
 export interface PondSimulationState {
   width: number;
   height: number;
@@ -51,6 +76,11 @@ export interface PondSimulationState {
   minnows: Minnow[];
   schoolCenter: { x: number; y: number; angle: number };
   totalTime: number;
+  weedClusters: WeedCluster[];
+  pondPads: PondPad[];
+  sandBedCanvas: HTMLCanvasElement | null;
+  sandBedW: number;
+  sandBedH: number;
 }
 
 const SPINE_COUNT = 14;
@@ -113,6 +143,16 @@ function clamp(v: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, v));
 }
 
+function createRng(seed: number): () => number {
+  let s = seed >>> 0;
+  return () => {
+    s += 0x6d2b79f5;
+    let t = Math.imul(s ^ (s >>> 15), 1 | s);
+    t ^= t + Math.imul(t ^ (t >>> 7), 61 | t);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
 function bodyWidthProfile(t: number): number {
   if (t < 0.22) {
     const k = t / 0.22;
@@ -158,10 +198,11 @@ function createKoi(
 }
 
 export function createPondState(width: number, height: number): PondSimulationState {
-  const len0 = clamp(width * 0.135, 135, 185);
-  const len1 = clamp(width * 0.11, 115, 155);
-  const len2 = clamp(width * 0.105, 110, 150);
-  const len3 = clamp(width * 0.098, 105, 140);
+  const isMobile = width < 640;
+  const len0 = isMobile ? clamp(width * 0.24, 92, 128) : clamp(width * 0.135, 135, 185);
+  const len1 = isMobile ? clamp(width * 0.2, 82, 112) : clamp(width * 0.11, 115, 155);
+  const len2 = isMobile ? clamp(width * 0.19, 78, 108) : clamp(width * 0.105, 110, 150);
+  const len3 = isMobile ? clamp(width * 0.18, 74, 102) : clamp(width * 0.098, 105, 140);
 
   // Start each koi's nose just outside the viewport edge (tail trails behind off-screen)
   // so they begin gliding onto the screen immediately after the signature finishes.
@@ -185,9 +226,10 @@ export function createPondState(width: number, height: number): PondSimulationSt
   ];
 
   // Start tiny minnow school just outside the top-right edge so they glide in cleanly
+  const minnowCount = isMobile ? 10 : 14;
   const schoolCenter = { x: width + 24, y: height * 0.2, angle: 0.4 };
-  const minnows: Minnow[] = Array.from({ length: 14 }, (_, i) => {
-    const a = (i / 14) * Math.PI * 2;
+  const minnows: Minnow[] = Array.from({ length: minnowCount }, (_, i) => {
+    const a = (i / minnowCount) * Math.PI * 2;
     const r = 12 + Math.random() * 28;
     return {
       x: schoolCenter.x + Math.cos(a) * r,
@@ -199,7 +241,52 @@ export function createPondState(width: number, height: number): PondSimulationSt
     };
   });
 
-  return { width, height, kois, minnows, schoolCenter, totalTime: 0 };
+  const weedPalette = [
+    "rgba(66, 108, 84, 0.36)",
+    "rgba(82, 128, 98, 0.32)",
+    "rgba(98, 142, 108, 0.28)",
+    "rgba(54, 92, 72, 0.34)",
+  ];
+
+  const weedRng = createRng(4091);
+  const clusterAnchors = [
+    { xRatio: 0.04, yRatio: 0.86, baseAngle: -0.75 },
+    { xRatio: 0.08, yRatio: 0.16, baseAngle: 0.65 },
+    { xRatio: 0.94, yRatio: 0.82, baseAngle: -2.35 },
+    { xRatio: 0.95, yRatio: 0.32, baseAngle: 2.55 },
+  ];
+
+  const weedClusters: WeedCluster[] = clusterAnchors.map((anchor) => ({
+    ...anchor,
+    blades: Array.from({ length: 6 }, (_, i) => ({
+      angleOffset: (i - 2.5) * 0.24 + (weedRng() - 0.5) * 0.12,
+      length: 58 + weedRng() * 54,
+      width: 5 + weedRng() * 4.5,
+      curve: (weedRng() - 0.5) * 0.55,
+      phase: weedRng() * Math.PI * 2,
+      color: weedPalette[i % weedPalette.length],
+    })),
+  }));
+
+  const pondPads: PondPad[] = [
+    { xRatio: 0.11, yRatio: 0.81, radius: 22, rotation: 0.5, phase: 0.2, hue: "sage" },
+    { xRatio: 0.075, yRatio: 0.76, radius: 14, rotation: 2.1, phase: 1.7, hue: "olive" },
+    { xRatio: 0.9, yRatio: 0.84, radius: 20, rotation: -1.1, phase: 2.8, hue: "sage" },
+  ];
+
+  return {
+    width,
+    height,
+    kois,
+    minnows,
+    schoolCenter,
+    totalTime: 0,
+    weedClusters,
+    pondPads,
+    sandBedCanvas: null,
+    sandBedW: 0,
+    sandBedH: 0,
+  };
 }
 
 export function disturbPondCreatures(
@@ -599,6 +686,224 @@ function drawKoi(ctx: CanvasRenderingContext2D, koi: KoiFish, dark: boolean) {
   ctx.restore();
 }
 
+function ensureSandBedCanvas(
+  state: PondSimulationState,
+  targetW: number,
+  targetH: number
+): HTMLCanvasElement | null {
+  if (typeof document === "undefined") return null;
+  const w = Math.max(1, Math.round(targetW));
+  const h = Math.max(1, Math.round(targetH));
+
+  if (state.sandBedCanvas && state.sandBedW === w && state.sandBedH === h) {
+    return state.sandBedCanvas;
+  }
+
+  const offscreen = state.sandBedCanvas ?? document.createElement("canvas");
+  offscreen.width = w;
+  offscreen.height = h;
+  const sCtx = offscreen.getContext("2d");
+  if (!sCtx) return null;
+
+  const rng = createRng(202612);
+
+  // 1. Warm sunlit shallow sand base gradient
+  const baseGrad = sCtx.createRadialGradient(
+    w * 0.48,
+    h * 0.42,
+    Math.min(w, h) * 0.08,
+    w * 0.5,
+    h * 0.5,
+    Math.max(w, h) * 0.78
+  );
+  baseGrad.addColorStop(0, "#f6f1e6");
+  baseGrad.addColorStop(0.55, "#efe6d4");
+  baseGrad.addColorStop(1, "#e2d4bc");
+  sCtx.fillStyle = baseGrad;
+  sCtx.fillRect(0, 0, w, h);
+
+  // 2. Soft organic sand-dune wave contours across the pond floor
+  for (let i = 0; i < 9; i++) {
+    const yBase = (i / 8) * h;
+    const bandWidth = h * (0.06 + rng() * 0.05);
+    sCtx.beginPath();
+    sCtx.moveTo(-20, yBase);
+    for (let x = 0; x <= w + 40; x += Math.max(40, w / 8)) {
+      const waveY =
+        yBase +
+        Math.sin((x / Math.max(1, w)) * Math.PI * 2.2 + i * 0.9) * (h * 0.035) -
+        (x / Math.max(1, w)) * (h * 0.08);
+      sCtx.lineTo(x, waveY);
+    }
+    sCtx.strokeStyle =
+      i % 2 === 0 ? "rgba(196, 174, 140, 0.14)" : "rgba(255, 252, 245, 0.22)";
+    sCtx.lineWidth = bandWidth;
+    sCtx.lineCap = "round";
+    sCtx.stroke();
+  }
+
+  // 3. Fine sand grains & warm sediment speckles
+  for (let i = 0; i < 480; i++) {
+    const gx = rng() * w;
+    const gy = rng() * h;
+    const gr = 0.5 + rng() * 1.35;
+    const tone = rng();
+    sCtx.fillStyle =
+      tone < 0.45
+        ? `rgba(182, 162, 132, ${0.14 + rng() * 0.16})`
+        : tone < 0.8
+          ? `rgba(154, 136, 108, ${0.1 + rng() * 0.14})`
+          : `rgba(255, 252, 244, ${0.22 + rng() * 0.2})`;
+    sCtx.beginPath();
+    sCtx.arc(gx, gy, gr, 0, Math.PI * 2);
+    sCtx.fill();
+  }
+
+  // 4. Smooth river pebbles tucked along outer corners/edges (keeping center clear)
+  const pebbleZones = [
+    { cx: w * 0.07, cy: h * 0.84, count: 4 },
+    { cx: w * 0.09, cy: h * 0.16, count: 3 },
+    { cx: w * 0.92, cy: h * 0.82, count: 4 },
+    { cx: w * 0.93, cy: h * 0.28, count: 3 },
+  ];
+  const pebbleColors = [
+    "#a89d8d",
+    "#968d7f",
+    "#bfb29d",
+    "#8b9282",
+    "#b0a594",
+  ];
+
+  for (const zone of pebbleZones) {
+    for (let i = 0; i < zone.count; i++) {
+      const px = zone.cx + (rng() - 0.5) * w * 0.08;
+      const py = zone.cy + (rng() - 0.5) * h * 0.1;
+      const rx = (5 + rng() * 9) * (w / 640);
+      const ry = rx * (0.65 + rng() * 0.28);
+      const rot = rng() * Math.PI;
+      const col = pebbleColors[Math.floor(rng() * pebbleColors.length)];
+
+      // Soft shadow on sand
+      sCtx.save();
+      sCtx.translate(px + 2, py + 3);
+      sCtx.rotate(rot);
+      sCtx.beginPath();
+      sCtx.ellipse(0, 0, rx * 1.06, ry * 1.06, 0, 0, Math.PI * 2);
+      sCtx.fillStyle = "rgba(110, 95, 72, 0.16)";
+      sCtx.fill();
+      sCtx.restore();
+
+      // Smooth rounded river stone
+      sCtx.save();
+      sCtx.translate(px, py);
+      sCtx.rotate(rot);
+      const pGrad = sCtx.createRadialGradient(-rx * 0.25, -ry * 0.25, 0, 0, 0, rx);
+      pGrad.addColorStop(0, "rgba(255, 252, 245, 0.38)");
+      pGrad.addColorStop(0.5, col);
+      pGrad.addColorStop(1, "rgba(92, 84, 72, 0.42)");
+      sCtx.beginPath();
+      sCtx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+      sCtx.fillStyle = col;
+      sCtx.fill();
+      sCtx.fillStyle = pGrad;
+      sCtx.fill();
+      sCtx.restore();
+    }
+  }
+
+  state.sandBedCanvas = offscreen;
+  state.sandBedW = w;
+  state.sandBedH = h;
+  return offscreen;
+}
+
+function drawPondFlora(
+  ctx: CanvasRenderingContext2D,
+  state: PondSimulationState
+) {
+  const { width, height, totalTime, weedClusters, pondPads } = state;
+
+  // Submerged swaying aquatic ribbon weeds
+  for (const cluster of weedClusters) {
+    const ox = cluster.xRatio * width;
+    const oy = cluster.yRatio * height;
+
+    for (const blade of cluster.blades) {
+      const sway = Math.sin(totalTime * 1.15 + blade.phase) * 0.14;
+      const angle = cluster.baseAngle + blade.angleOffset + sway;
+      const len = blade.length * clamp(width / 1100, 0.72, 1.15);
+      const tipX = ox + Math.cos(angle) * len;
+      const tipY = oy + Math.sin(angle) * len;
+
+      const perp = angle + Math.PI / 2;
+      const bend = (blade.curve + sway * 0.9) * len * 0.32;
+      const ctrlX = (ox + tipX) * 0.5 + Math.cos(perp) * bend;
+      const ctrlY = (oy + tipY) * 0.5 + Math.sin(perp) * bend;
+
+      // Soft shadow on sand below blade
+      ctx.beginPath();
+      ctx.moveTo(ox + 4, oy + 6);
+      ctx.quadraticCurveTo(ctrlX + 4, ctrlY + 6, tipX + 4, tipY + 6);
+      ctx.strokeStyle = "rgba(110, 96, 74, 0.1)";
+      ctx.lineWidth = blade.width * 0.8;
+      ctx.lineCap = "round";
+      ctx.stroke();
+
+      // Translucent tapering weed frond
+      ctx.beginPath();
+      ctx.moveTo(ox + Math.cos(perp) * (blade.width * 0.45), oy + Math.sin(perp) * (blade.width * 0.45));
+      ctx.quadraticCurveTo(ctrlX + Math.cos(perp) * (blade.width * 0.25), ctrlY + Math.sin(perp) * (blade.width * 0.25), tipX, tipY);
+      ctx.quadraticCurveTo(ctrlX - Math.cos(perp) * (blade.width * 0.25), ctrlY - Math.sin(perp) * (blade.width * 0.25), ox - Math.cos(perp) * (blade.width * 0.45), oy - Math.sin(perp) * (blade.width * 0.45));
+      ctx.closePath();
+      ctx.fillStyle = blade.color;
+      ctx.fill();
+    }
+  }
+
+  // Subtle corner pondweed pads with soft underwater shadows
+  for (const pad of pondPads) {
+    const px = pad.xRatio * width + Math.sin(totalTime * 0.5 + pad.phase) * 2.5;
+    const py = pad.yRatio * height + Math.cos(totalTime * 0.45 + pad.phase) * 2;
+    const rad = pad.radius * clamp(width / 1150, 0.72, 1.15);
+    const rot = pad.rotation + Math.sin(totalTime * 0.35 + pad.phase) * 0.06;
+
+    // Shadow on sand
+    ctx.save();
+    ctx.translate(px + 5, py + 7);
+    ctx.rotate(rot);
+    ctx.beginPath();
+    ctx.arc(0, 0, rad, 0.22, Math.PI * 2 - 0.22);
+    ctx.lineTo(0, 0);
+    ctx.closePath();
+    ctx.fillStyle = "rgba(105, 92, 70, 0.14)";
+    ctx.fill();
+    ctx.restore();
+
+    // Notched pad
+    ctx.save();
+    ctx.translate(px, py);
+    ctx.rotate(rot);
+    ctx.beginPath();
+    ctx.arc(0, 0, rad, 0.22, Math.PI * 2 - 0.22);
+    ctx.lineTo(0, 0);
+    ctx.closePath();
+    const padGrad = ctx.createRadialGradient(-rad * 0.2, -rad * 0.2, 0, 0, 0, rad);
+    if (pad.hue === "sage") {
+      padGrad.addColorStop(0, "rgba(104, 146, 114, 0.62)");
+      padGrad.addColorStop(1, "rgba(68, 108, 82, 0.54)");
+    } else {
+      padGrad.addColorStop(0, "rgba(122, 152, 106, 0.58)");
+      padGrad.addColorStop(1, "rgba(82, 112, 74, 0.5)");
+    }
+    ctx.fillStyle = padGrad;
+    ctx.fill();
+    ctx.strokeStyle = "rgba(52, 84, 62, 0.28)";
+    ctx.lineWidth = 0.8;
+    ctx.stroke();
+    ctx.restore();
+  }
+}
+
 export function renderUnderwaterScene(
   ctx: CanvasRenderingContext2D,
   state: PondSimulationState,
@@ -607,25 +912,31 @@ export function renderUnderwaterScene(
 ) {
   const { width, height, kois, minnows } = state;
 
-  const bgGrad = ctx.createRadialGradient(
-    width * 0.5,
-    height * 0.45,
-    Math.min(width, height) * 0.1,
-    width * 0.5,
-    height * 0.5,
-    Math.max(width, height) * 0.75
-  );
   if (dark) {
+    const bgGrad = ctx.createRadialGradient(
+      width * 0.5,
+      height * 0.45,
+      Math.min(width, height) * 0.1,
+      width * 0.5,
+      height * 0.5,
+      Math.max(width, height) * 0.75
+    );
     bgGrad.addColorStop(0, "#17181b");
     bgGrad.addColorStop(0.6, "#121316");
     bgGrad.addColorStop(1, "#0d0e10");
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(0, 0, width, height);
   } else {
-    bgGrad.addColorStop(0, "#faf7f2");
-    bgGrad.addColorStop(0.65, "#f5f0e6");
-    bgGrad.addColorStop(1, "#ede5d7");
+    // Cached warm sand bed + submerged river pebbles
+    const sandCanvas = ensureSandBedCanvas(state, width * 0.5, height * 0.5);
+    if (sandCanvas) {
+      ctx.drawImage(sandCanvas, 0, 0, width, height);
+    } else {
+      ctx.fillStyle = "#f4ede0";
+      ctx.fillRect(0, 0, width, height);
+    }
+    drawPondFlora(ctx, state);
   }
-  ctx.fillStyle = bgGrad;
-  ctx.fillRect(0, 0, width, height);
 
   if (!showCreatures) {
     return;

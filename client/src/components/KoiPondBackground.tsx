@@ -205,7 +205,7 @@ export function KoiPondBackground({
     let currUvY = 0.5;
 
     const handlePointerMove = (e: PointerEvent) => {
-      if (!enabled || prefersReduced) return;
+      if (!enabled || prefersReduced || e.pointerType === "touch") return;
       const nx = e.clientX / Math.max(1, width);
       const ny = 1.0 - e.clientY / Math.max(1, height);
       if (!hasPrevMouse) {
@@ -397,6 +397,7 @@ export function KoiPondBackground({
       document.removeEventListener("mouseleave", handlePointerLeave);
       window.removeEventListener("resize", handleResize);
 
+      pondState.sandBedCanvas = null;
       planeGeometry.dispose();
       simMaterial.dispose();
       renderMaterial.dispose();

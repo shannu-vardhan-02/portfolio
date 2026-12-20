@@ -65,10 +65,10 @@ export function SkillsExplorer() {
 
         <TechMarquee />
 
-        {/* Tab switch with shared layoutId indicator (250ms, Premium ease) */}
+        {/* Tab switch with shared layoutId indicator (horizontal scroll on mobile, wrap on desktop) */}
         <motion.div
           variants={directEntranceVariants}
-          className="mt-8 flex flex-wrap gap-1.5 rounded-2xl border border-[var(--border)] bg-[var(--surface)]/70 p-1.5"
+          className="mt-8 flex flex-nowrap gap-1.5 overflow-x-auto rounded-2xl border border-[var(--border)] bg-[var(--surface)]/70 p-1.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:flex-wrap"
           role="tablist"
           aria-label="Skill categories"
         >
@@ -77,7 +77,7 @@ export function SkillsExplorer() {
             role="tab"
             aria-selected={activeCategory === "all"}
             onClick={() => setActiveCategory("all")}
-            className={`relative cursor-pointer rounded-xl px-3.5 py-1.5 text-xs font-medium transition-colors ${
+            className={`relative shrink-0 cursor-pointer rounded-xl px-3.5 py-2 text-xs font-medium transition-colors sm:py-1.5 ${
               activeCategory === "all"
                 ? "text-[var(--ink)]"
                 : "text-[var(--ink-muted)] hover:text-[var(--ink)]"
@@ -102,7 +102,7 @@ export function SkillsExplorer() {
                 role="tab"
                 aria-selected={isSelected}
                 onClick={() => setActiveCategory(cat.id)}
-                className={`relative cursor-pointer rounded-xl px-3.5 py-1.5 text-xs font-medium transition-colors ${
+                className={`relative shrink-0 cursor-pointer rounded-xl px-3.5 py-2 text-xs font-medium transition-colors sm:py-1.5 ${
                   isSelected
                     ? "text-[var(--ink)]"
                     : "text-[var(--ink-muted)] hover:text-[var(--ink)]"

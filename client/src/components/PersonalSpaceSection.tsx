@@ -167,14 +167,14 @@ export function PersonalSpaceSection() {
           {/* Left & right soft vignette fades */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-y-0 left-0 z-10 w-12 bg-gradient-to-r from-[var(--bg)] to-transparent sm:w-24"
+            className="pointer-events-none absolute inset-y-0 left-0 z-10 w-6 bg-gradient-to-r from-[var(--bg)] to-transparent sm:w-24"
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-y-0 right-0 z-10 w-12 bg-gradient-to-l from-[var(--bg)] to-transparent sm:w-24"
+            className="pointer-events-none absolute inset-y-0 right-0 z-10 w-6 bg-gradient-to-l from-[var(--bg)] to-transparent sm:w-24"
           />
 
-          <div className="animate-gallery-marquee flex w-max items-stretch gap-4 sm:gap-5">
+          <div className="animate-gallery-marquee flex w-max items-stretch gap-3.5 sm:gap-5">
             {loopPhotos.map((photo, idx) => {
               const dimmed =
                 highlightTag !== null && photo.tag !== highlightTag;
@@ -183,7 +183,7 @@ export function PersonalSpaceSection() {
                   key={`${photo.id}-${idx}`}
                   type="button"
                   onClick={() => setActivePhoto(photo)}
-                  className={`group/card relative h-52 shrink-0 cursor-pointer overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] transition-all duration-300 sm:h-64 ${
+                  className={`group/card relative h-44 shrink-0 cursor-pointer overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] transition-all duration-300 sm:h-64 ${
                     photo.aspectClass
                   } ${
                     dimmed
@@ -199,13 +199,13 @@ export function PersonalSpaceSection() {
                   />
                   <div
                     aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent opacity-0 transition-opacity duration-300 group-hover/card:opacity-100"
+                    className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/70 via-black/15 to-transparent opacity-100 transition-opacity duration-300 sm:opacity-0 sm:group-hover/card:opacity-100"
                   />
-                  <div className="pointer-events-none absolute inset-x-3 bottom-3 flex items-center justify-between gap-2 opacity-0 transition-opacity duration-300 group-hover/card:opacity-100">
+                  <div className="pointer-events-none absolute inset-x-3 bottom-3 flex items-center justify-between gap-2 opacity-100 transition-opacity duration-300 sm:opacity-0 sm:group-hover/card:opacity-100">
                     <span className="truncate text-xs font-medium text-[#faf7f2]">
                       {photo.label}
                     </span>
-                    <span className="shrink-0 rounded-full border border-white/20 bg-black/45 px-2 py-0.5 font-mono text-[10px] text-[#faf7f2] backdrop-blur-sm">
+                    <span className="hidden shrink-0 rounded-full border border-white/20 bg-black/45 px-2 py-0.5 font-mono text-[10px] text-[#faf7f2] backdrop-blur-sm sm:inline-block">
                       {photo.tag}
                     </span>
                   </div>

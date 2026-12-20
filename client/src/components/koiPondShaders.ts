@@ -140,10 +140,14 @@ export const RENDER_FRAGMENT_SHADER = /* glsl */ `
 
     vec3 specColor = uIsDark > 0.5
       ? vec3(0.80, 0.86, 0.92)
-      : vec3(1.0, 0.99, 0.96);
+      : vec3(1.0, 0.99, 0.95);
 
-    float specIntensity = uIsDark > 0.5 ? 0.19 : 0.15;
-    vec3 finalColor = refractedColor + specColor * spec * specIntensity;
+    float specIntensity = uIsDark > 0.5 ? 0.19 : 0.18;
+    // Subtle sunlit wave-trough shadow over warm light-mode sand
+    float lightTrough = uIsDark > 0.5
+      ? 0.0
+      : clamp((grad.x - grad.y) * 0.14, -0.045, 0.035);
+    vec3 finalColor = refractedColor + specColor * spec * specIntensity - lightTrough;
 
     gl_FragColor = vec4(finalColor, 1.0);
   }

@@ -53,6 +53,10 @@ export function App() {
     } else {
       root.classList.remove("dark");
     }
+    const themeMeta = document.querySelector('meta[name="theme-color"]');
+    if (themeMeta) {
+      themeMeta.setAttribute("content", isDark ? "#131416" : "#f6f1e6");
+    }
     try {
       localStorage.setItem("portfolio-theme", isDark ? "dark" : "light");
     } catch {

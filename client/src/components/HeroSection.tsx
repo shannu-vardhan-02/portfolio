@@ -16,7 +16,7 @@ export function HeroSection({ isDark, ready }: HeroSectionProps) {
   return (
     <section
       id="hero"
-      className="relative flex min-h-svh flex-col justify-between overflow-hidden pt-24 pb-10"
+      className="relative flex min-h-svh flex-col justify-between overflow-hidden pt-20 pb-8 sm:pt-24 sm:pb-10"
     >
       {/* Subtle edge-only ambient wash so koi pond stays clear behind the hero */}
       <div
@@ -57,7 +57,7 @@ export function HeroSection({ isDark, ready }: HeroSectionProps) {
         <h1 className="sr-only">{PROFILE.fullName}</h1>
 
         {/* Primary Motion: Fixed-height container prevents CLS when signature paths mount */}
-        <div className="flex h-[112px] w-full max-w-3xl items-center justify-center sm:h-[156px]">
+        <div className="flex h-[76px] w-full max-w-3xl items-center justify-center sm:h-[156px]">
           {ready && (
             <Signature
               key={replayKey}
@@ -90,19 +90,19 @@ export function HeroSection({ isDark, ready }: HeroSectionProps) {
             <span className="h-px w-8 bg-[var(--border-strong)]" />
           </div>
 
-          <p className="font-serif text-2xl leading-snug text-[var(--ink)] sm:text-3xl">
+          <p className="font-serif text-[22px] leading-snug text-[var(--ink)] sm:text-3xl">
             Building secure, real-time full-stack systems — from{" "}
             <span className="italic text-[var(--accent)]">RESTful APIs</span> &amp;
             geospatial schemas to crisp React interfaces.
           </p>
 
-          <div className="mt-2 flex flex-wrap items-center justify-center gap-3">
+          <div className="mt-2 flex w-full flex-col items-center justify-center gap-3 sm:w-auto sm:flex-row">
             <motion.a
               href="#projects"
               whileHover={{ scale: 1.02 }}
               whileTap={{ scale: 0.98 }}
               transition={{ duration: 0.12, ease: PREMIUM_EASE }}
-              className="inline-flex items-center gap-2 rounded-xl bg-[var(--accent)] px-5 py-2.5 text-sm font-medium text-[var(--accent-ink)] shadow-sm transition-colors hover:bg-[var(--accent-hover)]"
+              className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-[var(--accent)] px-5 py-2.5 text-sm font-medium text-[var(--accent-ink)] shadow-sm transition-colors hover:bg-[var(--accent-hover)] sm:w-auto"
             >
               Explore Projects
               <ArrowDown className="h-4 w-4" />
@@ -113,7 +113,7 @@ export function HeroSection({ isDark, ready }: HeroSectionProps) {
               whileHover={{ scale: 1.02 }}
               whileTap={{ scale: 0.98 }}
               transition={{ duration: 0.12, ease: PREMIUM_EASE }}
-              className="inline-flex items-center gap-2 rounded-xl border border-[var(--border-strong)] bg-[var(--surface-elevated)] px-5 py-2.5 text-sm font-medium text-[var(--ink)] backdrop-blur-md transition-colors hover:border-[var(--accent)]/60"
+              className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-[var(--border-strong)] bg-[var(--surface-elevated)] px-5 py-2.5 text-sm font-medium text-[var(--ink)] backdrop-blur-md transition-colors hover:border-[var(--accent)]/60 sm:w-auto"
             >
               Get in Touch
               <ArrowUpRight className="h-4 w-4 text-[var(--ink-muted)]" />

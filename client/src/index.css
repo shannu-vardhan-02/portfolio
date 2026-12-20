@@ -7,9 +7,9 @@
 }
 
 :root {
-  --bg: #faf7f2;
-  --surface: #f3ede2;
-  --surface-elevated: #ffffff;
+  --bg: #f6f1e6;
+  --surface: rgba(246, 240, 229, 0.8);
+  --surface-elevated: rgba(253, 250, 244, 0.84);
   --border: #e5ddd0;
   --border-strong: #d4c8b6;
   --ink: #1e1b18;
